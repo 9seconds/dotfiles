@@ -4,7 +4,7 @@
 vim.pack.add({
   {
     src = "https://github.com/nvim-mini/mini.align",
-    version = "stable"
+    version = "stable",
   },
 })
 

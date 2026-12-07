@@ -82,6 +82,8 @@ end
 local function setup(key, conf)
   local keybind = string.format("<C-%s>", key)
 
+  conf = vim.tbl_extend("force", { cmd = "exec fish -l" }, conf or {})
+
   local term = mod:new(vim.tbl_deep_extend("force", {
       on_open = function (term)
         local state = term._state
@@ -111,7 +113,7 @@ local function setup(key, conf)
         tset("Go down", "<C-k>", "<cmd>wincmd k<cr>")
         tset("Go up", "<C-l>", "<cmd>wincmd l<cr>")
       end,
-    }, conf or {}
+    }, conf
     ))
 
   keymap(
