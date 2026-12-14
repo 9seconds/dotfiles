@@ -13,6 +13,12 @@
     "buffer": 50000
   },
 
+  "agents": {
+    "plan": {
+      "disabled": true
+    }
+  },
+
   "permissions": [
     { "action": "edit", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "*", "effect": "ask" },
@@ -30,6 +36,20 @@
     { "action": "shell", "resource": "docker top *", "effect": "allow" },
     { "action": "shell", "resource": "find *", "effect": "allow" },
     { "action": "shell", "resource": "getfacl *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * blame *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * grep *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * log *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * ls-remote *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * ls-tree *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * merge-base *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * range-diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * show *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * status *", "effect": "allow" },
+    { "action": "shell", "resource": "git -C * reset *", "effect": "deny" },
+    { "action": "shell", "resource": "git -C * push *", "effect": "deny" },
     { "action": "shell", "resource": "git blame *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
     { "action": "shell", "resource": "git grep *", "effect": "allow" },
@@ -42,6 +62,8 @@
     { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
     { "action": "shell", "resource": "git show *", "effect": "allow" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git reset *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "shell", "resource": "grep *", "effect": "allow" },
     { "action": "shell", "resource": "head *", "effect": "allow" },
     { "action": "shell", "resource": "jq *", "effect": "allow" },
@@ -49,6 +71,7 @@
     { "action": "shell", "resource": "man *", "effect": "allow" },
     { "action": "shell", "resource": "nl *", "effect": "allow" },
     { "action": "shell", "resource": "printf *", "effect": "allow" },
+    { "action": "shell", "resource": "file *", "effect": "allow" },
     { "action": "shell", "resource": "pyrefly check *", "effect": "allow" },
     { "action": "shell", "resource": "python -m py_compile *", "effect": "allow" },
     { "action": "shell", "resource": "python -m unittest *", "effect": "allow" },
@@ -57,6 +80,8 @@
     { "action": "shell", "resource": "rg *", "effect": "allow" },
     { "action": "shell", "resource": "ruff check *", "effect": "allow" },
     { "action": "shell", "resource": "ruff format --check *", "effect": "allow" },
+    { "action": "shell", "resource": "sed *", "effect": "allow" },
+    { "action": "shell", "resource": "sed -i *", "effect": "ask" },
     { "action": "shell", "resource": "shift *", "effect": "allow" },
     { "action": "shell", "resource": "sleep *", "effect": "allow" },
     { "action": "shell", "resource": "sort *", "effect": "allow" },
@@ -68,6 +93,7 @@
     { "action": "shell", "resource": "true *", "effect": "allow" },
     { "action": "shell", "resource": "uniq *", "effect": "allow" },
     { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
     { "action": "subagent", "resource": "*", "effect": "allow" },
     { "action": "webfetch", "resource": "*", "effect": "allow" }
   ],
