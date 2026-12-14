@@ -50,14 +50,20 @@ local function setup()
   nmap("<c-b>", "<c-b>zz", { remap = true })
 
   -- split navigation
+  local function nav_right()
+    local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+    vim.cmd.wincmd({ args = { "l" }, count = vim.v.count1 })
+  end
+
   nmap("<c-h>", "<c-w>h")
   vmap("<c-h>", "<c-w>h")
   nmap("<c-j>", "<c-w>j")
   vmap("<c-j>", "<c-w>j")
   nmap("<c-k>", "<c-w>k")
   vmap("<c-k>", "<c-w>k")
-  nmap("<c-l>", "<c-w>l")
-  vmap("<c-l>", "<c-w>l")
+  nmap("<c-l>", nav_right)
+  vmap("<c-l>", nav_right)
 
   -- fast save
   nmap("<leader><leader>", "<cmd>update<cr>", { silent = false })
