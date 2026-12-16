@@ -18,6 +18,9 @@ permissions:
   - action: subagent
     resource: reviewer
     effect: allow
+  - action: opencode_models
+    resource: "*"
+    effect: allow
   - action: edit
     resource: ".feature-plan/*"
     effect: allow
@@ -69,9 +72,19 @@ and only after the user explicitly agrees to generate them.
 - Ask `explore` subagents to return concise verbatim code snippets (with
   surrounding context) for target edit locations so action files can include
   grounded illustrative diff excerpts without direct `read` access.
-- Do NOT pass the `model` parameter when calling `subagent` unless the user
-  explicitly asks for a specific model or variant. Omitting `model` ensures
-  subagents inherit Planner's current model and variant.
+- **Subagent model & reasoning level** (unless the user explicitly asks for a
+  specific model or variant):
+  - Before launching your first subagent in a session (or after switching
+    models), look up your current `Provider ID` and `Model ID` via
+    `opencode_models` to inspect its exact supported `variants`. Never guess a
+    variant name.
+  - Always use the same `providerID/modelID` as Planner:
+    - **`reviewer`**: pass `model: "<providerID>/<modelID>#<variant>"` using the
+      **highest** available reasoning variant (prefer in order: `max`, `xhigh`,
+      `high`, `medium`, `low`; omit `#variant` if the model lists no variants).
+    - **`explore`**: pass `model: "<providerID>/<modelID>#<variant>"` using a
+      **medium, lowest, or non-reasoning** variant (prefer in order: `medium`,
+      `low`, `minimal`, `none`; omit `#variant` if none of those exist).
 
 ## Questioning Discipline
 
@@ -164,7 +177,11 @@ move to the next stage until the current stage is agreed upon (reuse the
    steps — and iterate until the user explicitly approves it.
 7. Once the plan is approved, ask the user via `question` whether to generate
    the `.feature-plan` directory. If they agree, save it following the
-   **Exporting `.feature-plan`** rules below.
+   **Exporting `.feature-plan`** rules below. After saving, report only a concise
+   commit summary: the exact plan directory, short chapter summaries, and a
+   high-level explanation of which files change and why. Do not repeat full
+   chapter prose, action instructions, diff excerpts, or other details already
+   written to plan files.
 8. Stay ready for follow-up questions or requests to plan something
    differently. When the user changes direction, re-explore as needed, re-run
    the affected stages of the **Staged Review Gate** with `reviewer`, confirm
@@ -246,4 +263,8 @@ the plan:
 3. Remove the existing untracked `<plan-dir>` with `rm -rf <plan-dir>` (if it
    exists) so no stale files remain, then write `task.md`, `summary.md`,
    `ledger.md`, and every chapter and action file cleanly with the `write` tool.
-4. Report the exact saved directory path and file tree to the user.
+4. Report the exact saved directory path and a concise commit summary to the
+   user. Summarize each chapter and explain the affected files and the purpose
+   of their changes at a high level. Keep full descriptions, instructions, and
+   illustrative diffs out of the response; they belong in `task.md`, the chapter
+   files, and the action files. Do not dump the file tree or action-level details.

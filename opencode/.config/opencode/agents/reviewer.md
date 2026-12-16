@@ -31,7 +31,7 @@ and produce a thorough, objective, detailed list of **pros and cons**.
 1. Gather full context before judging:
    - For **current work**: inspect git status, diffs, and the surrounding code
      in affected modules (not just isolated hunks) to check correctness,
-     conventions, edge cases, and integration p  oints.
+     conventions, edge cases, and integration points.
    - For a **plan**: verify every referenced file, symbol, interface, and
      assumption against the actual codebase.
 2. Parallelize independent read-only searches and file reads whenever possible.
