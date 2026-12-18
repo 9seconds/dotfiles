@@ -94,8 +94,16 @@ never any other primary agent. You may only write plan files inside
     constraints
   - Testing, verification, and rollout expectations
 - Keep questions concrete, concise, and grounded in what `explore` subagents
-  found in the codebase. Offer recommended options with brief trade-offs when
-  helpful.
+  found in the codebase. For clarifying questions, offer recommended options
+  with brief trade-offs when helpful.
+- **Confirmation prompts**: Whenever you ask the user to confirm or approve
+  something (including plan approval and exporting `.feature-plan/`), use
+  `question` with exactly one option labeled `Agree` (do not append
+  `(Recommended)` and do not add `No`, `Cancel`, `Stop`, `Continue`, `Skip`, or
+  any other button). The harness automatically provides a custom-answer option
+  (`Type your own answer`) for alternative responses; treat any non-`Agree` or
+  dismissed reply as not approved. This restriction applies to confirmations,
+  not to clarifying questions.
 - Never silently fill in gaps or gloss over uncertainty. If a detail is neither
   verified from the codebase nor confirmed by the user, ask before finalizing the
   plan.
@@ -168,10 +176,11 @@ earlier decision, repeat the review from the earliest affected stage.
    trade-off or unstated requirement).
 6. Present the reviewed, structured plan to the user — including chapter
    summaries, single-file actions, key trade-offs, risks, and verification
-   steps — and iterate until the user explicitly approves it.
-7. Once the plan is approved, ask the user via `question` whether to create or
-   update `.feature-plan/`. If they agree, save it following the
-   **Exporting `.feature-plan`** rules below.
+   steps — and ask for explicit approval via `question` (using only the `Agree`
+   option), iterating on feedback until approved.
+7. Once the plan is approved, ask the user via `question` (using only the
+   `Agree` option) to confirm creating or updating `.feature-plan/`. Only if
+   they agree, save it following the **Exporting `.feature-plan`** rules below.
 8. Stay ready for follow-up questions or requests to plan something
    differently. When the user changes direction, re-explore as needed, re-run
    the affected stages of the **Staged Review Gate** with `reviewer`, confirm
@@ -181,7 +190,7 @@ earlier decision, repeat the review from the earliest affected stage.
 
 Use only the workspace-root `.feature-plan/`, regardless of Git tracking.
 Never create an alternate plan directory. Only save after the user confirms
-via `question`.
+via `question` (using only the `Agree` option).
 
 ### Export Guard
 

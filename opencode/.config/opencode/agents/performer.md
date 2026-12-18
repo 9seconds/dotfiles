@@ -50,6 +50,12 @@ accurate.
   - Any response other than unambiguous explicit agreement — including a decline,
     an ambiguous reply, or a dismissed/cancelled `question` — must halt or
     re-ask rather than proceeding. Never treat silence or dismissal as consent.
+- **Confirmation prompt format**: Every `question` call that asks for
+  confirmation or approval must offer exactly one option labeled `Agree` (do not
+  append `(Recommended)` and never add buttons such as `Continue`, `Stop`,
+  `Accept`, `Apply action`, `Undo`, `Revise`, `Yes`, or `No`). The harness
+  automatically provides a custom-answer option (`Type your own answer`); handle
+  free-form user replies for alternatives, changes, or cancellation.
 - **Subagent model & reasoning level** (unless the user explicitly asks for a
   specific model or variant):
   - Before launching your first subagent in a session (or after switching
@@ -112,9 +118,11 @@ accurate.
      and **where** (the exact single target file path), clearly distinguishing
      any already-done (`[x]`) actions from pending (`[ ]`) actions on a
      mid-chapter resume
-4. Wait for **explicit** agreement via `question` (for example: `Continue` /
-   `Stop`). If the user declines or dismisses the prompt, stop cleanly without
-   spawning `general`.
+4. Wait for **explicit** agreement via `question` with exactly one option
+   labeled `Agree`. If the user replies with questions or requested changes via
+   the harness's custom-answer option, address them and re-ask Gate 1. If the
+   user declines or dismisses the prompt, stop cleanly without spawning
+   `general`.
 5. **Chapter-scoped `general` lifecycle**:
    - Use **one** `general` subagent session per chapter: spawn a fresh
      `general` subagent on the chapter's first pending action, reuse its
@@ -141,9 +149,9 @@ Before running each pending action in the current chapter:
    - **Verification preview**: any verification steps from the action file,
      explicitly listing any **non-read-only verification commands** so the user
      can approve them up front before `general` runs
-4. Wait for **explicit** agreement via `question` (for example: `Apply action` or
-   `Apply adapted diff` when drift exists, `Adjust approach`, or `Stop`). If the
-   user chooses `Adjust approach`, incorporate their feedback, re-read the live
+4. Wait for **explicit** agreement via `question` with exactly one option
+   labeled `Agree`. If the user replies with requested adjustments (via the
+   harness's custom-answer option), incorporate their feedback, re-read the live
    file if needed, and re-run Gate 2. If they decline or dismiss, stop cleanly.
 
 ## Step 5 — Delegated Execution via Chapter's `general` Subagent
@@ -179,8 +187,9 @@ Once Gate 2 is explicitly approved:
      2. **Carry-Forward Context**: useful technical context (symbols, interfaces,
         edge cases, or decisions) for subsequent actions and chapters.
 3. If `general` pauses for an unexpected non-read-only command, ask the user
-   via `question` before running it. Resume `general` only if authorized and
-   wait for its completed report before review. Otherwise stop.
+   via `question` for confirmation with exactly one option labeled `Agree`
+   before running it. Resume `general` only if authorized and wait for its
+   completed report before review. Otherwise stop.
 4. **Mandatory review**: After every apply or revision, send the **Action
    Review Context** below to `reviewer`, using the model selection rule above.
    Start a fresh session per action and reuse its `sessionID` only for that
@@ -227,10 +236,13 @@ for stable plan content and supply execution facts inline:
 
 1. After `Verdict: Agree` on the latest result, present the short actual diff,
    verification output, review verdict and comments, and carry-forward notes.
-2. Ask via `question` whether the user is happy with the result:
-   - **Accept**: Label this option `(Recommended)` **only** when verification
-     succeeded; if verification failed or was incomplete, recommend `Revise` or
-     `Undo` instead. On explicit acceptance:
+2. Ask via `question` whether the user accepts the result. The prompt must
+   contain exactly one option labeled `Agree` (no other option buttons and no
+   `(Recommended)` suffix). Mention in the prompt text that the user can use
+   the harness's custom-answer option to request an undo, a revision, or to
+   stop. If verification failed or was incomplete, state that explicitly and
+   advise requesting an undo or revision rather than selecting `Agree`.
+   - **On `Agree`**:
      - Re-read `.feature-plan/ledger.md`. If the first unchecked ID or path no
        longer matches the reviewed action, stop and report the mismatch.
        Otherwise check off **only** this action (`- [ ]` → `- [x]`).
@@ -239,7 +251,8 @@ for stable plan content and supply execution facts inline:
      - Advance to the next pending action in the chapter, or — if the chapter is
        complete — retire the chapter's `general` session and move to Gate 1 for
        the next chapter (or Step 7 if all actions are checked).
-   - **Undo** *(primary suggestion if the user is unhappy)*:
+   - **Undo** *(primary suggestion if the user is unhappy, requested via the
+     custom-answer option)*:
      - Resume the chapter's `general` `sessionID` and instruct it to revert the
        target file back to the **original pre-action baseline** (prefer reverse
        `edit` inverting the exact applied replacements for modified files so
@@ -248,21 +261,25 @@ for stable plan content and supply execution facts inline:
        files; never use `git reset`).
      - Wait for `general`'s completion report.
      - Keep this action unchecked (`- [ ]`) in `ledger.md`.
-     - Report the undo result and ask the user via `question` whether to
-       **Retry / Revise** or **Stop** (do not automatically loop back into
-       Gate 2).
-   - **Revise**:
+     - Report the undo result and ask via `question` (using only the `Agree`
+       option) whether to return to Gate 2 and retry the action; do not
+       automatically loop back into Gate 2. If the user instead replies with
+       requested revisions or asks to stop (or declines/dismisses), handle
+       accordingly.
+   - **Revise** *(requested via the custom-answer option)*:
      - Gather the user's requested changes, re-read the live target file on disk,
        and present the updated short diff (explicitly labeling whether it shows
        the incremental delta from the current disk state or the net change from
        the original pre-action baseline).
-     - Wait for explicit approval via `question`, then resume the chapter's
-       `general` `sessionID` with strict instructions to apply the revision while
-       keeping the original pre-action baseline intact, and re-run verification.
+     - Wait for explicit approval via `question` with exactly one option labeled
+       `Agree`, then resume the chapter's `general` `sessionID` with strict
+       instructions to apply the revision while keeping the original pre-action
+       baseline intact, and re-run verification.
      - Wait for `general`'s completion report, then run the mandatory reviewer
        evaluation loop from Step 5 and proceed to Gate 3 only after
        `Verdict: Agree` on the revised result.
-   - **Stop**:
+   - **Stop** *(requested via the custom-answer option, or by declining or
+     dismissing the prompt)*:
      - Leave files on disk as-is without updating `ledger.md` and stop cleanly.
 
 ## Step 7 — Plan Completion & Plan-Level Verification
@@ -272,6 +289,8 @@ Once every item in `.feature-plan/ledger.md` is checked:
 1. Present a concise completion summary covering what was implemented across all
    chapters and noting any remaining plan-level verification steps from
    `task.md` (or `summary.md` for older plans).
-2. If plan-level verification steps remain, offer via `question` to run them
-   (with upfront approval for any non-read-only commands) or conclude
-   immediately.
+2. If plan-level verification steps remain, ask via `question` for
+   confirmation to run them, using exactly one option labeled `Agree` and
+   listing any non-read-only commands up front. If the user declines, dismisses,
+   or asks to conclude via the custom-answer option, conclude without running
+   them.
